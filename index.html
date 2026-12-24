@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b18">
+  <title>Fern Lab — the shape of chance</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Fern Lab home"><span class="brand-mark">✳</span> fern lab <span class="brand-divider"></span><span class="brand-sub">AN INTERACTIVE FIELD GUIDE</span></a>
+    <a class="top-link" href="#how-it-works">How it works <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="top">
+    <section class="intro">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> A LITTLE MATH, A LOT OF NATURE</p>
+        <h1>The shape of <em>chance.</em></h1>
+        <p class="intro-copy">Four simple rules. One point at a time. Watch a fern emerge from a little bit of randomness.</p>
+      </div>
+      <div class="intro-note"><span>THE SPECIMEN</span><strong>Barnsley fern</strong><p>We’re assuming “threadfern” means this classic fern fractal.</p></div>
+    </section>
+
+    <div class="lab-layout">
+      <section class="visual-panel" aria-labelledby="canvas-title">
+        <div class="panel-top">
+          <div><p class="section-kicker">01 / THE CANVAS</p><h2 id="canvas-title">Watch it grow <span class="tiny-spark">✳</span></h2></div>
+          <div class="live-badge"><span></span><span id="status">PAUSED</span></div>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas-overlay"><span>ITERATED FUNCTION SYSTEM</span><span>FIG. 01</span></div>
+          <canvas id="fern" aria-label="Plot of the generated Barnsley fern. The point count and selected transformation are described below."></canvas>
+          <div class="canvas-bottom"><span>ONE POINT → INFINITE POSSIBILITY</span><span id="canvas-count">0 POINTS</span></div>
+        </div>
+        <div class="control-area">
+          <div class="primary-controls">
+            <button id="play" class="button button-primary" type="button"><span aria-hidden="true">▶</span> Play</button>
+            <button id="step" class="button button-secondary" type="button"><span aria-hidden="true">↗</span> Step once</button>
+            <button id="reset" class="button button-icon" type="button" aria-label="Reset fern" title="Reset fern">↺</button>
+            <div class="control-hint">Start over to see the first point.</div>
+          </div>
+          <div class="settings">
+            <div class="speed-control"><label for="speed">Growth speed <strong id="speed-value">1,000 / sec</strong></label><input id="speed" type="range" min="1" max="5000" value="1000" step="1"></div>
+            <div class="seed-control"><label for="seed">Random seed</label><input id="seed" type="number" min="0" max="4294967295" step="1" value="42"><button id="apply-seed" type="button">Apply & reset</button></div>
+          </div>
+          <div class="batch-control"><label for="batch">Add points</label><input id="batch" type="number" min="1" max="100000" step="1" value="1000"><button id="add" type="button">Add points</button><span id="message" role="status"></span></div>
+        </div>
+      </section>
+
+      <aside class="rules-panel" aria-labelledby="rules-title">
+        <div class="rules-heading"><div><p class="section-kicker">02 / THE RULES</p><h2 id="rules-title">Small rules,<br><em>big picture.</em></h2></div><span class="rules-star">✳</span></div>
+        <p class="rules-intro">Each turn, chance picks one rule. It takes the current point <span class="math">(x, y)</span> and gives us the next one.</p>
+        <div id="rules" class="rules-list"></div>
+        <div class="rules-footer"><span class="footer-icon">✳</span><p><strong>Why the different weights?</strong><br>The percentages control how often each rule is chosen, not the size of its geometric transformation.</p></div>
+      </aside>
+    </div>
+
+    <section class="trace-section" aria-labelledby="trace-title">
+      <div class="trace-heading"><div><p class="section-kicker">03 / FOLLOW A POINT</p><h2 id="trace-title">The story of a single step<span class="period">.</span></h2><p>Every new point becomes the starting point for the next turn.</p></div><span class="trace-caption">LATEST TURN / LIVE TRACE</span></div>
+      <div id="trace" class="trace-card" aria-live="off"></div>
+      <div class="history-wrap"><div class="history-heading">RECENT TURNS <span>Newest last · Step once to follow each turn</span></div><div id="history"></div></div>
+      <p class="rounding-note">Point coordinates are rounded to 4 decimal places; calculations and the random pick use full precision.</p>
+    </section>
+
+    <section id="how-it-works" class="learn-section">
+      <div><p class="section-kicker">04 / THE BIG IDEA</p><h2>A fern hiding<br>in the <em>rules.</em></h2></div>
+      <div class="learn-grid">
+        <article><span>01</span><h3>Pick a rule</h3><p>Start at (0, 0). Draw a random number from 0 up to, but not including, 1. Its interval determines which weighted rule is used.</p></article>
+        <article><span>02</span><h3>Move the point</h3><p>Substitute the current x and y into both equations of the chosen rule. Plot the resulting point, then repeat from there.</p></article>
+        <article><span>03</span><h3>Notice the pattern</h3><p>The transformations shrink, reshape, and move copies of the whole. Their overlapping images create self-similar structure. A finite plot illustrates it; it is not a proof.</p></article>
+      </div>
+    </section>
+    <footer><span><span class="brand-mark">✳</span> FERN LAB</span><span>BUILT FROM FOUR RULES & A LITTLE CURIOSITY</span></footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
