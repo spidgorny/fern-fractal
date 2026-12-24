@@ -31,14 +31,27 @@ export function transformPoint(point: Point, transform: Transform): Point {
   return { x: a * point.x + b * point.y + e, y: c * point.x + d * point.y + f };
 }
 
-export function selectTransform(random: number): Transform {
-  if (!Number.isFinite(random) || random < 0 || random >= 1) {
-    throw new RangeError("Random value must be in [0, 1).");
+function createSelector(transforms: Transform[]): (random: number) => Transform {
+  if (transforms.length === 0 || transforms.some((transform) => !Number.isFinite(transform.probability) || transform.probability < 0)) {
+    throw new RangeError("Weights must be finite and non-negative.");
   }
-  if (random < 0.01) return TRANSFORMS[0];
-  if (random < 0.86) return TRANSFORMS[1];
-  if (random < 0.93) return TRANSFORMS[2];
-  return TRANSFORMS[3];
+  const total = transforms.reduce((sum, transform) => sum + transform.probability, 0);
+  if (!Number.isFinite(total) || total <= 0) throw new RangeError("At least one weight must be positive.");
+  let cumulative = 0;
+  const choices = transforms.filter((transform) => transform.probability > 0).map((transform) => {
+    cumulative += transform.probability;
+    return { transform, threshold: cumulative / total };
+  });
+  return (random) => {
+    if (!Number.isFinite(random) || random < 0 || random >= 1) {
+      throw new RangeError("Random value must be in [0, 1).");
+    }
+    return (choices.find((choice) => random < choice.threshold) ?? choices[choices.length - 1]).transform;
+  };
+}
+
+export function selectTransform(random: number, transforms: Transform[] = TRANSFORMS): Transform {
+  return createSelector(transforms)(random);
 }
 
 export function createRandom(seed: number): () => number {
@@ -52,14 +65,16 @@ export function createRandom(seed: number): () => number {
   };
 }
 
-export function createSimulation(seed = 42): { next(): Step } {
+export function createSimulation(seed = 42, transforms: Transform[] = TRANSFORMS): { next(): Step } {
   let point = { x: 0, y: 0 };
   let count = 0;
   const random = createRandom(seed);
+  const snapshot = transforms.map<Transform>((transform) => ({ ...transform, coefficients: [...transform.coefficients] }));
+  const select = createSelector(snapshot);
   return {
     next() {
       const roll = random();
-      const transform = selectTransform(roll);
+      const transform = select(roll);
       const previous = point;
       point = transformPoint(previous, transform);
       count += 1;

@@ -20,7 +20,7 @@
         <h1>The shape of <em>chance.</em></h1>
         <p class="intro-copy">Four simple rules. One point at a time. Watch a fern emerge from a little bit of randomness.</p>
       </div>
-      <div class="intro-note"><span>THE SPECIMEN</span><strong>Barnsley fern</strong><p>We’re assuming “threadfern” means this classic fern fractal.</p></div>
+      <div class="intro-note"><span>THE SPECIMEN</span><strong>Barnsley fern</strong></div>
     </section>
 
     <div class="lab-layout">
@@ -29,14 +29,23 @@
           <div><p class="section-kicker">01 / THE CANVAS</p><h2 id="canvas-title">Watch it grow <span class="tiny-spark">✳</span></h2></div>
           <div class="live-badge"><span></span><span id="status">PAUSED</span></div>
         </div>
-        <div class="canvas-wrap">
+        <div class="canvas-wrap" id="plot" role="region" tabindex="0" aria-label="Fern plot" aria-describedby="zoom-help">
           <div class="canvas-overlay"><span>ITERATED FUNCTION SYSTEM</span><span>FIG. 01</span></div>
+          <canvas id="reference" aria-hidden="true"></canvas>
           <canvas id="fern" aria-label="Plot of the generated Barnsley fern. The point count and selected transformation are described below."></canvas>
+          <canvas id="path" aria-hidden="true"></canvas>
           <div class="canvas-bottom"><span>ONE POINT → INFINITE POSSIBILITY</span><span id="canvas-count">0 POINTS</span></div>
         </div>
         <div class="control-area">
+          <div class="zoom-controls" aria-label="Plot view controls">
+            <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+            <output id="zoom-level" aria-live="polite">100%</output>
+            <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+            <button id="fit-view" class="fit-view" type="button">Fit view</button>
+            <span id="zoom-help">Pinch on the plot to zoom · drag to pan. With the plot focused: + / − to zoom, arrows to pan, 0 to fit.</span>
+          </div>
           <div class="primary-controls">
-            <button id="play" class="button button-primary" type="button"><span aria-hidden="true">▶</span> Play</button>
+            <button id="play" class="button button-primary" type="button"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Play</span></button>
             <button id="step" class="button button-secondary" type="button"><span aria-hidden="true">↗</span> Step once</button>
             <button id="reset" class="button button-icon" type="button" aria-label="Reset fern" title="Reset fern">↺</button>
             <div class="control-hint">Start over to see the first point.</div>
@@ -46,14 +55,21 @@
             <div class="seed-control"><label for="seed">Random seed</label><input id="seed" type="number" min="0" max="4294967295" step="1" value="42"><button id="apply-seed" type="button">Apply & reset</button></div>
           </div>
           <div class="batch-control"><label for="batch">Add points</label><input id="batch" type="number" min="1" max="100000" step="1" value="1000"><button id="add" type="button">Add points</button><span id="message" role="status"></span></div>
+          <div class="plot-options">
+            <label><input id="show-path" type="checkbox" checked> Show recent path</label>
+            <label><input id="show-reference" type="checkbox"> Compare original</label>
+          </div>
+          <p class="plot-explainer">The bright ring is the latest point; fading lines connect the last 12 turns in order. Jumps are iterations, not a zoom into the fern. Zoom magnifies existing samples; add points for a denser view. The faint reference uses the original rules and the same seed. Fit view includes points outside the original bounds.</p>
         </div>
       </section>
 
       <aside class="rules-panel" aria-labelledby="rules-title">
         <div class="rules-heading"><div><p class="section-kicker">02 / THE RULES</p><h2 id="rules-title">Small rules,<br><em>big picture.</em></h2></div><span class="rules-star">✳</span></div>
-        <p class="rules-intro">Each turn, chance picks one rule. It takes the current point <span class="math">(x, y)</span> and gives us the next one.</p>
+        <p class="rules-intro">Each turn, chance picks one rule. Open a rule to bend its numbers and see how each contribution changes the fern. Each change pauses and redraws 8,000 points using the same seed.</p>
+        <button id="restore-rules" class="restore-rules" type="button">Restore original rules</button>
+        <p id="rule-message" role="status"></p>
         <div id="rules" class="rules-list"></div>
-        <div class="rules-footer"><span class="footer-icon">✳</span><p><strong>Why the different weights?</strong><br>The percentages control how often each rule is chosen, not the size of its geometric transformation.</p></div>
+        <div class="rules-footer"><span class="footer-icon">✳</span><p><strong>Why the different weights?</strong><br>Weights determine relative selection frequency, not transformation size. Percentages are normalized and rounded; at least one weight must stay positive.</p></div>
       </aside>
     </div>
 
@@ -61,7 +77,7 @@
       <div class="trace-heading"><div><p class="section-kicker">03 / FOLLOW A POINT</p><h2 id="trace-title">The story of a single step<span class="period">.</span></h2><p>Every new point becomes the starting point for the next turn.</p></div><span class="trace-caption">LATEST TURN / LIVE TRACE</span></div>
       <div id="trace" class="trace-card" aria-live="off"></div>
       <div class="history-wrap"><div class="history-heading">RECENT TURNS <span>Newest last · Step once to follow each turn</span></div><div id="history"></div></div>
-      <p class="rounding-note">Point coordinates are rounded to 4 decimal places; calculations and the random pick use full precision.</p>
+      <p class="rounding-note">Point coordinates are rounded to 4 decimal places; selection ranges are rounded to 6. Calculations and the random pick use full precision.</p>
     </section>
 
     <section id="how-it-works" class="learn-section">

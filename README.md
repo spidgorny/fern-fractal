@@ -21,8 +21,19 @@ Step once pauses and advances one point. Add points pauses and adds the
 specified number. Play runs until paused or the 200,000-point limit is reached.
 
 The four standard Barnsley affine maps are selected with probabilities
-1%, 85%, 7%, and 7%. A seeded pseudorandom generator makes a sequence
+1%, 85%, 7%, and 7% by default. Expand a rule to adjust all six coefficients
+and its relative selection weight. Weights are normalized to probabilities;
+at least one must remain positive. Each adjustment pauses and redraws 8,000
+points from the current seed. Restore original rules to undo all adjustments.
+The optional original overlay uses the same seed. The recent path connects
+the last 12 iterations and marks the latest point; it is not a zoom or a
+fractal branch. A seeded pseudorandom generator makes a sequence
 repeatable: Apply & reset starts again with the entered unsigned 32-bit seed.
+The fitted view expands automatically if adjusted points leave the original bounds.
+Pinch on the plot with a trackpad to zoom at the cursor, and drag to pan.
+Zoom buttons and Fit view are also available. When the plot is focused,
+use `+`/`-` to zoom, arrow keys to pan, and `0` to fit. Zoom magnifies the
+finite sample; add more points to make it denser.
 Displayed point coordinates are rounded; the simulation uses full precision.
 The finite point plot illustrates self-similarity, rather than proving it.
 
