@@ -40,3 +40,10 @@ The finite point plot illustrates self-similarity, rather than proving it.
 ## Test
 
 Run `npm test` to build and run the mathematical tests.
+
+## GitHub Pages
+
+Push this project to GitHub and select **Settings → Pages → Build and
+deployment → Source → GitHub Actions**. The Pages workflow tests and builds
+the app on pushes to the repository's default branch, and can also be run
+manually from the Actions tab. The resulting site is deployed to GitHub Pages.
