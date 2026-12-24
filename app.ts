@@ -1,17 +1,28 @@
 import { TRANSFORMS, createSimulation } from "./fern.js";
+import type { Point, Step } from "./fern.js";
 
-const $ = (selector) => document.querySelector(selector);
-const canvas = $("#fern");
-const context = canvas.getContext("2d");
+function getElement<T extends Element>(selector: string, type: { new(): T }): T {
+  const element = document.querySelector(selector);
+  if (!(element instanceof type)) throw new Error(`Missing or invalid element: ${selector}`);
+  return element;
+}
+const $ = (selector: string): HTMLElement => getElement(selector, HTMLElement);
+const canvas = getElement("#fern", HTMLCanvasElement);
+const contextOrNull = canvas.getContext("2d");
+if (!contextOrNull) throw new Error("Canvas 2D context is unavailable.");
+const context = contextOrNull;
+const speed = getElement("#speed", HTMLInputElement);
+const seedInput = getElement("#seed", HTMLInputElement);
+const batchInput = getElement("#batch", HTMLInputElement);
 const MAX_POINTS = 200000;
 let seed = 42;
-let simulation;
-let points = [];
-let lastStep = null;
+let simulation: ReturnType<typeof createSimulation>;
+let points: Step[] = [];
+let lastStep: Step | null = null;
 let running = false;
-let lastTime = null;
+let lastTime: number | null = null;
 let remainder = 0;
-let frame = null;
+let frame: number | null = null;
 
 const formulas = [
   ["x′ = 0", "y′ = 0.16y", "0 ≤ r < 0.01"],
@@ -27,12 +38,12 @@ $("#rules").innerHTML = TRANSFORMS.map((rule, index) => `
     <div class="rule-range">${formulas[index][2]}</div>
   </div>`).join("");
 
-function format(number) {
+function format(number: number): string {
   const rounded = Math.abs(number) < 0.00005 ? 0 : number;
   return rounded.toFixed(4);
 }
 
-function pair(point) {
+function pair(point: Point): string {
   return `(${format(point.x)}, ${format(point.y)})`;
 }
 
@@ -45,7 +56,7 @@ function resizeCanvas() {
   redraw();
 }
 
-function plot(step) {
+function plot(step: Step): void {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   const scale = Math.min(width / 6.4, (height - 46) / 11);
@@ -90,7 +101,7 @@ function pause() {
   frame = null;
 }
 
-function addPoints(amount) {
+function addPoints(amount: number): void {
   const available = MAX_POINTS - points.length;
   const count = Math.min(amount, available);
   for (let i = 0; i < count; i++) {
@@ -107,10 +118,10 @@ function addPoints(amount) {
   updateDisplay();
 }
 
-function tick(time) {
+function tick(time: number): void {
   if (!running) return;
   if (lastTime !== null) {
-    remainder += Math.min((time - lastTime) / 1000, 0.25) * Number($("#speed").value);
+    remainder += Math.min((time - lastTime) / 1000, 0.25) * Number(speed.value);
     const count = Math.floor(remainder);
     remainder -= count;
     if (count > 0) addPoints(count);
@@ -124,13 +135,13 @@ function reset() {
   simulation = createSimulation(seed);
   points = [];
   lastStep = null;
-  $("#seed").value = seed;
+  seedInput.value = String(seed);
   $("#message").textContent = "";
   redraw();
   updateDisplay();
 }
 
-function validInteger(input) {
+function validInteger(input: HTMLInputElement): boolean {
   return input.value !== "" && input.checkValidity() && Number.isSafeInteger(input.valueAsNumber);
 }
 
@@ -147,11 +158,11 @@ $("#play").addEventListener("click", () => {
 });
 $("#step").addEventListener("click", () => { pause(); addPoints(1); });
 $("#reset").addEventListener("click", reset);
-$("#speed").addEventListener("input", (event) => {
-  $("#speed-value").textContent = `${Number(event.target.value).toLocaleString()} / sec`;
+speed.addEventListener("input", () => {
+  $("#speed-value").textContent = `${Number(speed.value).toLocaleString()} / sec`;
 });
 $("#apply-seed").addEventListener("click", () => {
-  const input = $("#seed");
+  const input = seedInput;
   if (!validInteger(input)) {
     $("#message").textContent = "Enter a whole-number seed from 0 to 4,294,967,295.";
     input.focus();
@@ -161,7 +172,7 @@ $("#apply-seed").addEventListener("click", () => {
   reset();
 });
 $("#add").addEventListener("click", () => {
-  const input = $("#batch");
+  const input = batchInput;
   if (!validInteger(input)) {
     $("#message").textContent = "Enter a whole number of points from 1 to 100,000.";
     input.focus();
